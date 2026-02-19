@@ -29,6 +29,12 @@ def main():
     t_parser.add_argument("--project", required=True)
     t_parser.add_argument("--title", required=True)
 
+    # Command: complete-task
+    c_parser = subparsers.add_parser("complete-task", help="Mark a task as completed")
+    c_parser.add_argument("--user", required=True)
+    c_parser.add_argument("--project", required=True)
+    c_parser.add_argument("--task", required=True)
+
     # Command: list
     subparsers.add_parser("list", help="Display all data")
 
@@ -62,6 +68,22 @@ def main():
         else:
             console.print("[red]User not found.[/red]")
 
+    elif args.command == "complete-task":
+        if args.user in users:
+            project = next((p for p in users[args.user].projects if p.title == args.project), None)
+            if project:
+                task = next((t for t in project.tasks if t.title == args.task), None)
+                if task:
+                    task.completed = True
+                    save_data(users)
+                    console.print(f"[bold green]Task '{args.task}' marked as complete![/bold green]")
+                else:
+                    console.print("[red]Task not found.[/red]")
+            else:
+                console.print("[red]Project not found.[/red]")
+        else:
+            console.print("[red]User not found.[/red]")
+
     elif args.command == "list":
         table = Table(title="Team Project Dashboard")
         table.add_column("User", style="cyan")
@@ -70,8 +92,13 @@ def main():
         for user_name, user_obj in users.items():
             info = ""
             for p in user_obj.projects:
-                tasks = ", ".join([t.title for t in p.tasks])
-                info += f"• {p.title}: [{tasks if tasks else 'No tasks'}]\n"
+                task_list = []
+                for t in p.tasks:
+                    status = "✅" if t.completed else "❌"
+                    task_list.append(f"{t.title} {status}")
+                
+                tasks_str = ", ".join(task_list)
+                info += f"• {p.title}: [{tasks_str if tasks_str else 'No tasks'}]\n"
             table.add_row(user_name, info.strip())
         
         console.print(table)
