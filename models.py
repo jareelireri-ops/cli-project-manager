@@ -9,6 +9,7 @@ class Task:
 class Project:
     def __init__(self, title, tasks=None):
         self.title = title
+        # Relationship: Project has many Tasks
         self.tasks = tasks if tasks else []
 
     def add_task(self, task_title):
@@ -23,6 +24,7 @@ class Project:
 class User:
     def __init__(self, name, projects=None):
         self.name = name
+        # Relationship: User has many Projects
         self.projects = projects if projects else []
 
     def to_dict(self):

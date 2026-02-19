@@ -5,11 +5,15 @@ from models import User, Project, Task
 DATA_FILE = "projects_data.json"
 
 def save_data(users):
-    # This must be "w" for writing
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump({name: user.to_dict() for name, user in users.items()}, f, indent=4)
+    """Encapsulated persistence logic."""
+    try:
+        with open(DATA_FILE, "w", encoding="utf-8") as f:
+            json.dump({name: user.to_dict() for name, user in users.items()}, f, indent=4)
+    except Exception as e:
+        print(f"Error saving data: {e}")
 
 def load_data():
+    """Loads and reconstructs the class objects from JSON."""
     if not os.path.exists(DATA_FILE):
         return {}
     
